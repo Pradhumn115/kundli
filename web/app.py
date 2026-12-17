@@ -8,6 +8,7 @@ from __future__ import annotations
 import contextlib
 import datetime as dt
 import io
+import os
 import re
 import sys
 import tempfile
@@ -231,6 +232,30 @@ def page_prompts():
 @app.get('/prompts.md')
 def prompts_md():
     return PlainTextResponse(prompts.prompt_pack_md(), media_type='text/markdown; charset=utf-8')
+
+
+# ----------------------------------------------------------------------------- SEO
+SITE_URL = os.environ.get('SITE_URL', 'https://kundli-d926.onrender.com').rstrip('/')
+
+
+@app.get('/robots.txt')
+def robots_txt():
+    return PlainTextResponse(f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /report\n\n"
+                             f"Sitemap: {SITE_URL}/sitemap.xml\n")
+
+
+@app.get('/sitemap.xml')
+def sitemap_xml():
+    urls = ''.join(f'<url><loc>{SITE_URL}{p}</loc><changefreq>monthly</changefreq><priority>{pr}</priority></url>'
+                   for p, pr in (('/', '1.0'), ('/prompts', '0.8')))
+    return Response('<?xml version="1.0" encoding="UTF-8"?>'
+                    f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
+                    media_type='application/xml')
+
+
+@app.get('/favicon.ico', include_in_schema=False)
+def favicon():
+    return FileResponse(STATIC / 'favicon.svg', media_type='image/svg+xml')
 
 
 app.mount('/static', StaticFiles(directory=STATIC), name='static')

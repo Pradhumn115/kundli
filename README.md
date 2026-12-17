@@ -59,6 +59,8 @@ Birth details stay in the browser tab (sessionStorage) and in server memory for 
 
 API: `GET /api/places?q=`, `POST /api/chart`, `POST /api/download?format=pdf|md|ai|prompts`, `GET /api/prompts`.
 
+SEO: each page has a description, canonical URL, Open Graph and Twitter card tags (image: `web/static/og.png`), and the home page has schema.org JSON-LD. `/robots.txt` and `/sitemap.xml` are generated; set `SITE_URL` if the site moves to another domain. The report page is `noindex`.
+
 Hosting: `docker build -t kundli . && docker run -p 8000:8000 kundli` (the image includes Chromium for PDFs).
 Because PyJHora is AGPL-3.0, a public site must offer its full source code to users.
 
