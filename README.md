@@ -1,7 +1,10 @@
 # Kundli generator (offline, Jagannatha-Hora compatible)
 
+**Live website: https://kundli-d926.onrender.com** (free hosting: the first visit after a quiet spell takes about a minute to wake up)
+
 Generates a detailed Vedic birth-chart report (Markdown, optional JSON) for one person or a whole CSV
-of people. It runs locally in about 0.4 s per chart, with no website and no API calls.
+of people. It runs locally in about 0.4 s per chart with no API calls, and also as the website above.
+Engine fixes for PyJHora: https://github.com/Pradhumn115/pyjhora-fixes
 
 It uses [PyJHora](https://github.com/naturalstupid/PyJHora), an open-source Python port of the
 Jagannatha Hora desktop software on the Swiss Ephemeris. jagannathahora.com appears to run the same
