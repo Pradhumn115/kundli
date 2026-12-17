@@ -58,9 +58,9 @@ def _find_chrome() -> str:
 
 
 def markdown_to_html(md_text: str, title: str) -> str:
-    # Reports contain user-supplied text. The page also carries a CSP (default-src none): no scripts, no network.
-    # (name, place). Never let raw HTML through: escape it before conversion,
-    # so nothing can inject tags (iframes, file:// links, scripts) into the page Chrome prints.
+    # Reports contain user-supplied text (name, place). Never let raw HTML through: escape it before conversion,
+    # so nothing can inject tags into the page Chrome prints. The page also carries a CSP (default-src 'none'):
+    # no scripts and no network loads.
     md_text = md_text.replace('&', '&amp;').replace('<', '&lt;')
     title = html_escape(title)
     body = markdown.markdown(md_text, extensions=['tables', 'sane_lists'])
