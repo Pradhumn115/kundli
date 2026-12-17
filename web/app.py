@@ -35,7 +35,7 @@ app = FastAPI(title='kundli', docs_url=None, redoc_url=None)
 
 class BirthIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
-    gender: str = Field(default='', max_length=20)
+    gender: str = Field(default='', max_length=20, pattern=r'^[A-Za-z \-]*$')
     date: dt.date
     time: str = Field(pattern=r'^\d{1,2}:\d{2}(:\d{2})?$')
     lat: float = Field(ge=-90, le=90)
@@ -50,7 +50,7 @@ class BirthIn(BaseModel):
             raise ValueError('date must be between 1800 and 2100')
         return v
 
-    @field_validator('name', 'place')
+    @field_validator('name', 'place', 'gender')
     @classmethod
     def _clean(cls, v):
         return re.sub(r'[\x00-\x1f<>]', '', v).strip()

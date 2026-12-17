@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from html import escape as html_escape
 import shutil
 import subprocess
 import tempfile
@@ -57,6 +58,10 @@ def _find_chrome() -> str:
 
 
 def markdown_to_html(md_text: str, title: str) -> str:
+    # Reports contain user-supplied text (name, place). Never let raw HTML through: escape it before conversion,
+    # so nothing can inject tags (iframes, file:// links, scripts) into the page Chrome prints.
+    md_text = md_text.replace('&', '&amp;').replace('<', '&lt;')
+    title = html_escape(title)
     body = markdown.markdown(md_text, extensions=['tables', 'sane_lists'])
     # Put the divisional-chart section (h2 "5. Divisional charts") into a 2-column flow.
     start = body.find('<h2>5. Divisional charts')
@@ -79,6 +84,7 @@ def md_file_to_pdf(md_path: Path, pdf_path: Path | None = None) -> Path:
         html_file = Path(tmp) / 'report.html'
         html_file.write_text(html, encoding='utf-8')
         cmd = [chrome, '--headless=new', '--disable-gpu', '--no-pdf-header-footer',
+               '--blink-settings=scriptEnabled=false',  # the report is static: no JavaScript at all
                f'--user-data-dir={tmp}/profile', f'--print-to-pdf={pdf_path.resolve()}',
                html_file.resolve().as_uri()]
         if hasattr(os, 'geteuid') and os.geteuid() == 0:  # inside a container Chrome refuses root without this
