@@ -58,7 +58,8 @@ def _find_chrome() -> str:
 
 
 def markdown_to_html(md_text: str, title: str) -> str:
-    # Reports contain user-supplied text (name, place). Never let raw HTML through: escape it before conversion,
+    # Reports contain user-supplied text. The page also carries a CSP (default-src none): no scripts, no network.
+    # (name, place). Never let raw HTML through: escape it before conversion,
     # so nothing can inject tags (iframes, file:// links, scripts) into the page Chrome prints.
     md_text = md_text.replace('&', '&amp;').replace('<', '&lt;')
     title = html_escape(title)
@@ -86,7 +87,6 @@ def md_file_to_pdf(md_path: Path, pdf_path: Path | None = None) -> Path:
         html_file = Path(tmp) / 'report.html'
         html_file.write_text(html, encoding='utf-8')
         cmd = [chrome, '--headless=new', '--disable-gpu', '--no-pdf-header-footer',
-               '--blink-settings=scriptEnabled=false',  # the report is static: no JavaScript at all
                f'--user-data-dir={tmp}/profile', f'--print-to-pdf={pdf_path.resolve()}',
                html_file.resolve().as_uri()]
         if hasattr(os, 'geteuid') and os.geteuid() == 0:  # inside a container Chrome refuses root without this
