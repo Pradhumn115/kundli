@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask AI about your kundli — prompt library</title>
+<meta name="description" content="A base prompt, reading lenses and a topic guide that teach ChatGPT, Claude or Gemini how to read a Vedic birth chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">kundli</a><span style="flex:1"></span>
+<a href="/report" id="sample" style="text-decoration:none;font-size:15px;font-weight:500;color:#fff">Sample report</a>
+<a class="pill white" href="/#start">Make a kundli</a>
+</div></header>
+
+<div class="wrap page doc" style="padding-top:56px">
+<nav class="side" aria-label="On this page" id="side">
+<a href="#base" class="on">Base prompt</a><a href="#lens">Ways to read</a><a href="#topics">What to read for each topic</a><a href="#questions">Ready questions</a><a href="#use">How to use</a>
+</nav>
+<main class="rep" style="gap:72px">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:680px">
+<h1 style="margin:0;font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-1.8px">Ask AI about your kundli</h1>
+<p style="margin:0;font-size:18px;line-height:1.55" class="mut">Give these to ChatGPT, Claude or Gemini along with your AI file. They tell the model how an astrologer works: what to read for each question, how to time events, and to show its evidence.</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn black" href="/prompts.md" download="kundli-prompt-pack.md" style="height:44px;font-size:15px">Download prompt pack</a></div>
+</div>
+
+<section id="base" style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><h2 class="h2">Base prompt</h2><button class="pill black" id="copyBase">Copy prompt</button></div>
+<div class="mut" style="font-size:15px">Paste it first, attach the file, then ask your question.</div>
+<pre class="base" id="baseText">Loading…</pre>
+</section>
+
+<section id="lens" style="display:flex;flex-direction:column;gap:16px">
+<h2 class="h2">Ways to read</h2>
+<div class="mut" style="font-size:15px">Add one line under the prompt to change the approach.</div>
+<div id="lenses"></div>
+</section>
+
+<section id="topics" style="display:flex;flex-direction:column;gap:16px">
+<h2 class="h2">What to read for each topic</h2>
+<div class="mut" style="font-size:15px">The base prompt already tells the AI to follow this. Click a question to copy it together with the base prompt.</div>
+<div style="overflow-x:auto"><table class="t" id="tt" style="min-width:760px"></table></div>
+</section>
+
+<section id="questions" style="display:flex;flex-direction:column;gap:16px">
+<h2 class="h2">Ready questions</h2>
+<div class="mut" style="font-size:15px" id="qcount"></div>
+<div id="qs" style="columns:2 320px;column-gap:48px"></div>
+</section>
+
+<section id="use" style="display:flex;flex-direction:column;gap:28px">
+<h2 class="h2">How to use</h2>
+<div class="cols3" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px">
+<div><h3 style="font-size:17px">Open a new chat</h3><p style="font-size:15px">ChatGPT, Claude or Gemini. One chat per person.</p></div>
+<div><h3 style="font-size:17px">Attach the AI file</h3><p style="font-size:15px">Download it from your report ("Download for AI"), upload it, then paste the base prompt.</p></div>
+<div><h3 style="font-size:17px">Ask one thing at a time</h3><p style="font-size:15px">Follow up with "show the evidence" or "which dates exactly?"</p></div>
+<div><h3 style="font-size:17px">Mind the birth time</h3><p style="font-size:15px">If the Lagna is near 0° or 30°, ask the AI to read both possible Lagnas.</p></div>
+</div>
+</section>
+</main>
+</div>
+
+<footer class="foot"><div class="wrap"><div style="font-size:13px;color:#a8a8a8">The AI explains classical indications. It is not a substitute for medical, legal or financial advice.</div></div></footer>
+
+<script src="/static/app.js"></script>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  $('sample').addEventListener('click', () => K.saveBirth({ ...K.SAMPLE, sample: true }));
+  const p = await (await K.api('/api/prompts')).json();
+  $('baseText').textContent = p.base;
+  $('copyBase').addEventListener('click', () => K.copy(p.base, 'Base prompt copied'));
+  $('lenses').innerHTML = p.lenses.map((l) => `<div class="lens"><b>${K.esc(l.name)}</b><span>${K.esc(l.text)}</span><code class="mono" style="font-size:13px">${K.esc(l.line)}</code></div>`).join('');
+  const q = (text) => `<button class="qbtn" data-q="${K.esc(text)}">${K.esc(text)}</button>`;
+  $('tt').innerHTML = '<thead><tr><th>Topic</th><th>Houses</th><th>Karakas</th><th>Charts</th><th>Timing</th><th>Ready question</th></tr></thead><tbody>' +
+    p.topics.map((t) => `<tr><td style="font-weight:600">${K.esc(t.topic)}</td><td>${K.esc(t.houses)}</td><td>${K.esc(t.karakas)}</td><td>${K.esc(t.charts)}</td><td>${K.esc(t.timing)}</td><td>${q(t.questions[0])}</td></tr>`).join('') + '</tbody>';
+  $('qcount').textContent = `${p.count} questions. Click one to copy it with the base prompt.`;
+  $('qs').innerHTML = [['General', p.general], ...p.topics.map((t) => [t.topic, t.questions])]
+    .map(([h, list]) => `<div style="break-inside:avoid;margin-bottom:24px"><div style="font-weight:600;margin-bottom:8px">${K.esc(h)}</div>${list.map((x) => `<div style="padding:6px 0">${q(x)}</div>`).join('')}</div>`).join('');
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) K.copy(p.base + ' ' + b.dataset.q, 'Prompt and question copied'); });
+  const links = [...document.querySelectorAll('#side a')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' });
+  links.forEach((l) => { const t = document.querySelector(l.getAttribute('href')); if (t) io.observe(t); });
+})();
+</script>
+</body>
+</html>

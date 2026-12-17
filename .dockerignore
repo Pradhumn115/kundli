@@ -1,0 +1,9 @@
+.venv
+data
+reports
+upstream_patch
+tests
+**/__pycache__
+*.pdf
+people_*.csv
+examples_people.csv

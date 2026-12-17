@@ -1,0 +1,12 @@
+# local only: personal reports, inputs and reference data of real people
+reports/
+people_*.csv
+tests/
+upstream_patch/
+# generated / environment
+.venv/
+data/
+__pycache__/
+*.pyc
+*.pdf
+.DS_Store

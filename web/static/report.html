@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your kundli — report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="logo" href="/">kundli</a><span style="flex:1"></span>
+<a href="/prompts" style="text-decoration:none;font-size:15px;font-weight:500;color:#fff">Prompt library</a>
+<a class="pill white" href="/#start">New kundli</a>
+</div></header>
+
+<div class="wrap page">
+<nav class="side" aria-label="Report sections" id="side">
+<a href="#highlights" class="on">Highlights</a><a href="#chart">Birth chart</a><a href="#dasha">Dashas</a><a href="#strength">Strength</a><a href="#yogas">Yogas and doshas</a><a href="#panchanga">Panchanga</a><a href="#systems">Other dasha systems</a>
+</nav>
+
+<main class="rep" id="main">
+<div style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+<h1 id="nm" style="margin:0;font-size:44px;font-weight:700;letter-spacing:-1.4px;overflow-wrap:anywhere"><span class="skel" style="display:inline-block;width:280px;height:44px"></span></h1>
+<div id="sub" class="mut" style="font-size:16px">Calculating your chart…</div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="btn grey" data-open="pdf" style="height:44px;padding:0 18px;font-size:15px" disabled>Download PDF</button>
+<button class="btn black" data-open="ai" style="height:44px;padding:0 18px;font-size:15px" disabled>Download for AI</button>
+</div>
+</div>
+<div class="facts" id="facts"><div><div class="k">Lagna</div><div class="v skel" style="height:22px;width:120px"></div></div><div><div class="k">Moon sign</div><div class="v skel" style="height:22px;width:120px"></div></div><div><div class="k">Sun sign</div><div class="v skel" style="height:22px;width:120px"></div></div><div><div class="k">Running now</div><div class="v skel" style="height:22px;width:120px"></div></div></div>
+<div id="alert" class="err" role="alert" style="color:#B4470A"></div>
+</div>
+
+<section id="highlights" style="display:flex;flex-direction:column;gap:16px">
+<h2 class="h2">Chart highlights</h2>
+<div class="mut" style="font-size:15px">Rule-based readings of your chart. Each one shows the facts it comes from. These are classical indications, not predictions.</div>
+<div class="hl" id="hl"></div>
+</section>
+
+<section id="chart" style="display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<h2 class="h2" id="chartTitle">Birth chart</h2>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<div class="seg" role="tablist" aria-label="Chart"><button class="on" data-v="D-1">D-1 Rasi</button><button data-v="D-9">D-9</button><button data-v="D-10">D-10</button></div>
+<label for="vsel" class="sr">All divisional charts</label>
+<select id="vsel" class="in" style="height:44px;width:auto;padding:0 12px"></select>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+<div id="chartBox" style="flex:0 1 360px;max-width:100%"></div>
+<div style="flex:1 1 360px;min-width:0;overflow-x:auto"><table class="t" id="ptab"></table></div>
+</div>
+</section>
+
+<section id="dasha" class="split">
+<div><h2 class="h2" id="mdTitle">Mahadasha</h2><div class="mut" id="mdSub" style="font-size:15px"></div><ol class="tl" id="ads"></ol></div>
+<div><h2 class="h2">Pratyantars now</h2><div class="mut" id="pdSub" style="font-size:15px"></div><ol class="tl" id="pds"></ol></div>
+</section>
+
+<section class="split">
+<div><h2 class="h2">All mahadashas</h2><div id="mds"></div></div>
+<div><h2 class="h2">Sade Sati</h2><div id="ss"></div></div>
+</section>
+
+<section id="strength" class="split">
+<div><h2 class="h2">Strength</h2><div class="mut" style="font-size:15px">Shadbala: actual ÷ required. Below 1.00 is weak.</div><div id="sb"></div></div>
+<div><h2 class="h2">Ashtakavarga by house</h2><div class="mut" style="font-size:15px">Bindus per house. Above 28 favours transits.</div><div id="sav"></div></div>
+</section>
+
+<section id="yogas" class="split">
+<div><h2 class="h2">Yogas</h2><div class="mut" id="ycount" style="font-size:15px"></div><div id="ylist"></div><button class="qbtn" id="ymore" style="margin-top:8px">Show all</button></div>
+<div><h2 class="h2">Doshas</h2><div id="dlist"></div></div>
+</section>
+
+<section id="panchanga" style="display:flex;flex-direction:column;gap:16px"><h2 class="h2">Panchanga at birth</h2><div id="pan" style="column-count:2;column-gap:40px"></div></section>
+
+<section id="systems" style="display:flex;flex-direction:column;gap:16px"><h2 class="h2">Other dasha systems</h2>
+<div class="mut" style="font-size:15px">The period running today in each system. Vimshottari is the main one; use these to confirm.</div>
+<div style="overflow-x:auto"><table class="t" id="sys"></table></div></section>
+</main>
+</div>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="dlh">
+<div class="sheet">
+<div class="l">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h2 id="dlh" style="margin:0;font-size:30px;font-weight:700;letter-spacing:-.8px">Download</h2><div class="mut" id="dlsub" style="font-size:15px;margin-top:4px"></div></div>
+<button class="x" id="close" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#000" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div role="radiogroup" aria-label="File type" style="display:flex;flex-direction:column;gap:4px" id="opts">
+<button class="opt" role="radio" data-f="ai"><svg width="52" height="52" viewBox="0 0 56 56" aria-hidden="true" style="flex:none"><rect width="56" height="56" rx="8" fill="#f3f3f3"/><rect x="16" y="12" width="24" height="32" fill="#fff" stroke="#000"/><path d="M20 19h16M20 24h12M20 29h16M20 34h9" stroke="#000"/></svg><span style="flex:1"><span class="t1" style="display:block">For AI</span><span class="t2">Markdown with reading rules. For ChatGPT, Claude, Gemini.</span></span><b style="font-size:15px">.md</b></button>
+<button class="opt" role="radio" data-f="pdf"><svg width="52" height="52" viewBox="0 0 56 56" aria-hidden="true" style="flex:none"><rect width="56" height="56" rx="8" fill="#f3f3f3"/><rect x="12" y="14" width="32" height="24" fill="#fff" stroke="#000"/><path d="M12 14l32 24M44 14L12 38" stroke="#000" stroke-width=".8"/></svg><span style="flex:1"><span class="t1" style="display:block">PDF report</span><span class="t2">About 23 pages to read, print or share.</span></span><b style="font-size:15px">.pdf</b></button>
+<button class="opt" role="radio" data-f="prompts"><svg width="52" height="52" viewBox="0 0 56 56" aria-hidden="true" style="flex:none"><rect width="56" height="56" rx="8" fill="#f3f3f3"/><path d="M14 16h28v18H24l-8 7v-7h-2z" fill="#fff" stroke="#000"/></svg><span style="flex:1"><span class="t1" style="display:block">Prompt pack</span><span class="t2">Base prompt and 40 ready questions.</span></span><b style="font-size:15px">.md</b></button>
+<button class="opt" role="radio" data-f="md"><svg width="52" height="52" viewBox="0 0 56 56" aria-hidden="true" style="flex:none"><rect width="56" height="56" rx="8" fill="#f3f3f3"/><rect x="16" y="12" width="24" height="32" fill="#fff" stroke="#000"/><path d="M20 20h16M20 26h16M20 32h16" stroke="#000"/></svg><span style="flex:1"><span class="t1" style="display:block">Full report as text</span><span class="t2">The PDF's contents in Markdown.</span></span><b style="font-size:15px">.md</b></button>
+</div>
+<label style="display:flex;gap:12px;align-items:center;font-size:15px" id="incl"><input type="checkbox" id="withPrompt" checked style="width:20px;height:20px;accent-color:#000;margin:0">Include the base prompt in the file</label>
+<div class="err" id="dlerr" role="alert" style="color:#B4470A"></div>
+<div style="flex:1"></div>
+<button class="btn black" id="dl" style="height:52px;font-size:17px">Download</button>
+<a href="/prompts" class="ul" style="align-self:center;font-size:15px">How to use it with an AI</a>
+</div>
+<div class="r"><div class="paper"><div class="mut" id="pvname" style="font-size:12px;margin-bottom:16px"></div><pre id="pv">Loading preview…</pre></div></div>
+</div>
+</div>
+
+<script src="/static/app.js"></script>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  let birth = K.loadBirth();
+  if (!birth) { birth = { ...K.SAMPLE, sample: true }; K.saveBirth(birth); }
+  const req = { name: birth.name, gender: birth.gender || '', date: birth.date, time: birth.time, lat: birth.lat, lon: birth.lon, place: birth.place };
+  let data;
+  try { data = await (await K.api('/api/chart', req)).json(); }
+  catch (e) { $('nm').textContent = 'Could not make the chart'; $('sub').textContent = e.message; return; }
+  const b = data.birth, s = data.summary;
+  document.title = `${b.name} — kundli`;
+  $('nm').textContent = b.name;
+  $('sub').innerHTML = `${K.esc(K.fmtDate(b.date))}, ${K.esc(K.fmtTime(b.time))} · ${K.esc(b.place || '')} · UTC${b.tz_hours >= 0 ? '+' : ''}${K.esc(String(b.tz_hours))}${b.dst ? ' (summer time)' : ''} · <a href="/#start" class="ul" style="color:#000">Edit</a>${birth.sample ? ' · <b>sample</b>' : ''}`;
+  $('facts').innerHTML = [['Lagna', `${s.lagna.sign} ${s.lagna.deg}`], ['Moon sign', `${s.moon.sign}, ${s.moon.nakshatra} ${s.moon.pada}`], ['Sun sign', `${s.sun.sign} ${s.sun.deg}`], ['Running now', s.running.slice(0, 2).join(' – ')]]
+    .map(([k, v]) => `<div><div class="k">${K.esc(k)}</div><div class="v">${K.esc(v)}</div></div>`).join('');
+  document.querySelectorAll('[data-open]').forEach((x) => (x.disabled = false));
+
+  // highlights
+  $('hl').innerHTML = data.highlights.map((h) => `<div class="item ${K.esc(h.tone)}"><div class="cat"><i></i>${K.esc(h.category.toUpperCase())}</div><h3>${K.esc(h.title)}</h3><p>${K.esc(h.text)}</p><div class="basis">Based on: ${K.esc(h.basis.replace(/Table \d+[a-z]?(: |; |$)/g, '').replace(/^; /, ''))}</div></div>`).join('');
+
+  // chart + varga switcher
+  const vs = Object.entries(data.vargas);
+  $('vsel').innerHTML = vs.map(([k, v]) => `<option value="${K.esc(k)}">${K.esc(k + ' ' + v.name)}</option>`).join('');
+  const showChart = (key) => {
+    const v = data.vargas[key];
+    $('chartBox').innerHTML = K.chartSVG(v.lagna_sign, v.signs, { label: `${key} ${v.name} chart, ${K.SIGNS[v.lagna_sign]} rising` });
+    $('chartTitle').textContent = key === 'D-1' ? 'Birth chart' : `${key} ${v.name}`;
+    $('vsel').value = key;
+    document.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x.dataset.v === key));
+  };
+  document.querySelectorAll('.seg button').forEach((x) => x.addEventListener('click', () => showChart(x.dataset.v)));
+  $('vsel').addEventListener('change', (e) => showChart(e.target.value));
+  showChart('D-1');
+  $('ptab').innerHTML = '<thead><tr><th>Body</th><th>Sign</th><th>Degree</th><th>Nakshatra</th><th>House</th><th>Notes</th></tr></thead><tbody>' +
+    data.planets.map((p) => `<tr><td style="font-weight:600">${K.esc(p.name)}${p.retro ? ' (R)' : ''}</td><td>${K.esc(p.sign)}</td><td>${K.esc(p.deg)}</td><td>${K.esc(p.nakshatra + ' ' + p.pada)}</td><td>${p.house}</td><td class="mut">${K.esc([p.dignity, p.combust ? 'combust' : '', p.karaka].filter(Boolean).join(' · '))}</td></tr>`).join('') + '</tbody>';
+
+  // dashas
+  const tl = (rows, depth) => rows.map((r, i) => {
+    const past = !r.now && rows.findIndex((x) => x.now) > i;
+    const cls = r.now ? 'now' : past ? '' : 'fut';
+    const name = r.lords.slice(1).join(' – ') || r.lords[0];
+    const last = i === rows.length - 1;
+    return `<li><div class="rail"><span class="d ${cls}"></span>${last ? '' : `<span class="ln" style="${r.now || past ? (r.now ? 'background:#000' : '') : ''}"></span>`}</div>
+      <div class="txt" style="${last ? 'padding-bottom:0' : ''}"><span style="${r.now ? 'font-weight:600' : past ? 'color:#5e5e5e' : ''}">${K.esc(name)}${r.now ? ' · now' : ''}</span><span style="${r.now ? 'font-weight:600' : past ? 'color:#5e5e5e' : ''}">${K.esc(depth === 3 ? K.fmtDate(r.start) : K.fmtMonth(r.start))} – ${K.esc(depth === 3 ? K.fmtDate(r.end) : K.fmtMonth(r.end))}</span></div></li>`;
+  }).join('');
+  const md = data.dasha.mahadashas.find((x) => x.now);
+  if (md) { $('mdTitle').textContent = `${md.lords[0]} mahadasha`; $('mdSub').textContent = `${K.fmtDate(md.start)} – ${K.fmtDate(md.end)} · antardashas`; }
+  $('ads').innerHTML = tl(data.dasha.antardashas, 2);
+  const ad = data.dasha.antardashas.find((x) => x.now);
+  if (ad) $('pdSub').textContent = `${ad.lords.join(' – ')} · ${K.fmtMonth(ad.start)} – ${K.fmtMonth(ad.end)}`;
+  $('pds').innerHTML = tl(data.dasha.pratyantars.map((r) => ({ ...r, lords: [r.lords[0], r.lords[2]] })), 3);
+  $('mds').innerHTML = data.dasha.mahadashas.map((r) => `<div class="kv"><span style="${r.now ? 'font-weight:600' : ''}">${K.esc(r.lords[0])}${r.now ? ' · now' : ''}</span><span class="${r.now ? '' : 'mut'}">${K.esc(K.fmtMonth(r.start))} – ${K.esc(K.fmtMonth(r.end))}</span></div>`).join('');
+  const today = new Date().toISOString().slice(0, 10);
+  const cur = data.sade_sati.find((x) => x.start <= today && today <= x.end), next = data.sade_sati.find((x) => x.start > today);
+  const prev = data.sade_sati.filter((x) => x.end < today).slice(-1)[0];
+  $('ss').innerHTML = `<div style="background:#f3f3f3;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:6px;margin-top:16px"><div class="mut" style="font-size:13px">${cur ? 'Running now' : 'Next'}</div><div style="font-size:22px;font-weight:600">${K.esc(K.fmtMonth((cur || next || {}).start))} – ${K.esc(K.fmtMonth((cur || next || {}).end))}</div><div class="mut" style="font-size:15px">Saturn through the 12th, 1st and 2nd signs from the Moon (${K.esc(s.moon.sign)})</div></div>` +
+    (prev ? `<div class="kv"><span class="mut">Previous</span><span>${K.esc(K.fmtMonth(prev.start))} – ${K.esc(K.fmtMonth(prev.end))}</span></div>` : '') +
+    data.sade_sati.filter((x) => x.start > ((cur || next) || {}).start).slice(0, 1).map((x) => `<div class="kv"><span class="mut">After that</span><span>${K.esc(K.fmtMonth(x.start))} – ${K.esc(K.fmtMonth(x.end))}</span></div>`).join('');
+
+  // strength
+  const mx = Math.max(...data.strength.map((x) => x.ratio), 2);
+  $('sb').innerHTML = data.strength.map((x) => `<div class="kv" style="align-items:center"><span style="width:76px;${x.ratio < 1 ? 'font-weight:600' : ''}">${K.esc(x.planet)}</span><span class="bar"><i style="width:${(x.ratio / mx) * 100}%;${x.ratio < 1 ? 'background:#B4470A' : ''}"></i></span><span style="width:40px;text-align:right;${x.ratio < 1 ? 'color:#B4470A;font-weight:600' : ''}">${x.ratio.toFixed(2)}</span></div>`).join('');
+  const lag = K.SIGNS.indexOf(s.lagna.sign);
+  $('sav').innerHTML = data.sav ? Array.from({ length: 12 }, (_, h) => { const v = data.sav[(lag + h) % 12]; return `<div class="kv"><span>House ${h + 1} <span class="mut">· ${K.esc(K.SIGNS[(lag + h) % 12])}</span></span><span style="font-weight:${v >= 28 ? 600 : 400};${v < 25 ? 'color:#B4470A' : ''}">${v}</span></div>`; }).join('') : '';
+
+  // yogas & doshas
+  const ys = data.yogas; let showAll = false;
+  const drawY = () => { $('ylist').innerHTML = (showAll ? ys : ys.slice(0, 8)).map((y) => `<div class="kv" style="flex-direction:column;gap:4px"><span style="font-weight:600">${K.esc(y.name)} <span class="mut" style="font-weight:400">· ${K.esc(y.chart)}</span></span><span class="mut" style="font-size:14px">${K.esc(y.condition)}</span></div>`).join(''); $('ymore').textContent = showAll ? 'Show fewer' : `Show all ${ys.length}`; $('ymore').hidden = ys.length <= 8; };
+  $('ymore').addEventListener('click', () => { showAll = !showAll; drawY(); });
+  $('ycount').textContent = `${ys.length} found by the classical rules. They modify the chart; none is a verdict on its own.`; drawY();
+  $('dlist').innerHTML = data.doshas.map((d) => `<div class="kv"><span>${K.esc(d.name)}</span><span style="${d.present ? 'color:#B4470A;font-weight:600' : ''}" class="${d.present ? '' : 'mut'}">${d.present === true ? 'Present' : d.present === false ? 'Not present' : 'See note'}</span></div>${d.note ? `<div class="mut" style="font-size:13px;padding:6px 0 10px">${K.esc(d.note)}</div>` : ''}`).join('');
+
+  $('pan').innerHTML = Object.entries(data.panchanga).map(([k, v]) => `<div class="kv" style="break-inside:avoid"><span class="mut">${K.esc(k)}</span><span style="text-align:right">${K.esc(v)}</span></div>`).join('');
+  $('sys').innerHTML = '<thead><tr><th>System</th><th>Running now</th><th>From</th><th>To</th></tr></thead><tbody>' +
+    data.dasha.others.map((o) => `<tr><td>${K.esc(o.name)}</td><td style="font-weight:600">${K.esc(o.now.join(' – '))}</td><td>${K.esc(K.fmtMonth(o.start))}</td><td>${K.esc(K.fmtMonth(o.end))}</td></tr>`).join('') + '</tbody>';
+
+  // section highlighting in the side nav
+  const links = [...document.querySelectorAll('#side a')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' });
+  links.forEach((l) => { const t = document.querySelector(l.getAttribute('href')); if (t) io.observe(t); });
+
+  // download sheet
+  let fmt = 'ai'; const cache = {};
+  const names = { ai: '.kundli.ai.md', md: '.md', prompts: '.prompts.md', pdf: '.pdf' };
+  const base = `${b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${b.date}`;
+  const preview = async () => {
+    $('pvname').textContent = base + names[fmt];
+    if (fmt === 'pdf') { $('pv').textContent = 'The PDF has the same contents as "Full report as text", laid out for reading and printing.'; return; }
+    const key = fmt + ($('withPrompt').checked ? '1' : '0');
+    $('pv').textContent = 'Loading preview…';
+    try { cache[key] = cache[key] || await (await K.api(`/api/download?format=${fmt}&prompt=${$('withPrompt').checked}`, req)).text(); $('pv').textContent = cache[key].slice(0, 6000) + (cache[key].length > 6000 ? '\n…' : ''); }
+    catch (e) { $('pv').textContent = e.message; }
+  };
+  const pick = (f) => { fmt = f; document.querySelectorAll('#opts .opt').forEach((o) => { o.classList.toggle('on', o.dataset.f === f); o.setAttribute('aria-checked', o.dataset.f === f); }); $('incl').style.display = f === 'ai' ? 'flex' : 'none'; $('dl').textContent = { ai: 'Download for AI', pdf: 'Download PDF', prompts: 'Download prompt pack', md: 'Download report text' }[f]; preview(); };
+  const open = (f) => { $('dlsub').textContent = `${b.name} · ${K.fmtDate(b.date)} · ${b.place || ''}`; $('scrim').classList.add('on'); pick(f); $('close').focus(); };
+  const close = () => $('scrim').classList.remove('on');
+  document.querySelectorAll('[data-open]').forEach((x) => x.addEventListener('click', () => open(x.dataset.open)));
+  document.querySelectorAll('#opts .opt').forEach((o) => o.addEventListener('click', () => pick(o.dataset.f)));
+  $('withPrompt').addEventListener('change', preview);
+  $('close').addEventListener('click', close);
+  $('scrim').addEventListener('click', (e) => { if (e.target === $('scrim')) close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  $('dl').addEventListener('click', async () => {
+    $('dl').disabled = true; $('dlerr').textContent = ''; const label = $('dl').textContent; $('dl').textContent = fmt === 'pdf' ? 'Making PDF…' : 'Preparing…';
+    try { await K.download(req, fmt, $('withPrompt').checked); K.toast('Downloaded'); }
+    catch (e) { $('dlerr').textContent = e.message; }
+    $('dl').disabled = false; $('dl').textContent = label;
+  });
+})();
+</script>
+</body>
+</html>
