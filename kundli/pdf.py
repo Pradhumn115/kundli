@@ -70,7 +70,9 @@ def markdown_to_html(md_text: str, title: str) -> str:
         end = body.find('<h2>', start + 4)
         if h3_start != -1 and end != -1 and h3_start < end:
             body = body[:h3_start] + '<div class="vargas">' + body[h3_start:end] + '</div>' + body[end:]
-    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{title}</title>'
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">'
+            f'<title>{title}</title>'
             f'<style>{CSS}</style></head><body>{body}</body></html>')
 
 

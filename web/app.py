@@ -53,7 +53,7 @@ class BirthIn(BaseModel):
     @field_validator('name', 'place', 'gender')
     @classmethod
     def _clean(cls, v):
-        return re.sub(r'[\x00-\x1f<>]', '', v).strip()
+        return re.sub(r'[\x00-\x1f<>\[\]()!`*_#|\\]', '', v).strip()
 
     def tob(self):
         h, m, *s = (int(x) for x in self.time.split(':'))
