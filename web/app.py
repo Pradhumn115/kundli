@@ -84,7 +84,7 @@ def _key(b: BirthIn):
             dt.date.today().isoformat())
 
 
-@lru_cache(maxsize=64)
+@lru_cache(maxsize=32)  # per worker; one chart is a few MB
 def _compute_cached(key):
     name, gender, date, time, lat, lon, place, tz, today = key
     d = dt.date.fromisoformat(date)
