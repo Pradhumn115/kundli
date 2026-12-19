@@ -19,4 +19,4 @@ RUN python -c "import contextlib,io; f=io.StringIO(); c=contextlib.redirect_stdo
 RUN useradd --create-home app && chown -R app /app
 USER app
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn web.app:app --host 0.0.0.0 --port ${PORT} --workers 1"]
+CMD ["sh", "-c", "uvicorn web.app:app --host 0.0.0.0 --port ${PORT} --workers ${WEB_WORKERS:-1}"]
