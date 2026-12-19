@@ -289,3 +289,12 @@ app.mount('/static', StaticFiles(directory=STATIC), name='static')
 @app.on_event('startup')
 def _warm():
     places.build_index()  # one-off, ~4 s the first time
+
+    # The first chart loads the ephemeris and the calculation modules (~15 s on a small
+    # server). Do that in the background now so the first visitor does not wait for it.
+    def first_chart():
+        try:
+            _chart(BirthIn(name='warm-up', date=dt.date(2000, 1, 1), time='12:00', lat=28.61, lon=77.21))
+        except Exception as e:  # never let a warm-up failure stop the server
+            print(f'warm-up chart failed: {e}', file=sys.stderr)
+    threading.Thread(target=first_chart, daemon=True).start()
