@@ -44,7 +44,10 @@ async def _redirect_old_host(request: Request, call_next):
         target = os.environ.get('SITE_URL', 'https://kundli.pradhumngupta.com').rstrip('/')
         query = f'?{request.url.query}' if request.url.query else ''
         return RedirectResponse(f'{target}{request.url.path}{query}', status_code=308)
-    return await call_next(request)
+    response = await call_next(request)
+    if request.url.path.startswith('/static/'):
+        response.headers['Cache-Control'] = 'public, max-age=604800'
+    return response
 
 
 class BirthIn(BaseModel):
@@ -184,6 +187,11 @@ def _slug(s):
     return re.sub(r'[^A-Za-z0-9]+', '-', s).strip('-').lower() or 'kundli'
 
 
+# Each PDF starts a headless Chrome (~200-300 MB). Cap how many run at once so a burst of
+# downloads cannot exhaust a small server's RAM; extra requests wait their turn.
+_PDF_SLOTS = threading.BoundedSemaphore(int(os.environ.get('PDF_CONCURRENCY', '2')))
+
+
 @app.post('/api/download')
 def api_download(b: BirthIn, format: str = Query(pattern='^(pdf|md|ai|prompts)$'), prompt: bool = True):
     res, hl, _ = _chart(b)
@@ -204,7 +212,8 @@ def api_download(b: BirthIn, format: str = Query(pattern='^(pdf|md|ai|prompts)$'
         src = Path(tmp) / f'{base}.md'
         src.write_text(md, encoding='utf-8')
         try:
-            pdf = md_file_to_pdf(src)
+            with _PDF_SLOTS:
+                pdf = md_file_to_pdf(src)
         except RuntimeError as e:
             raise HTTPException(503, f'PDF is not available on this server: {e}')
         data = pdf.read_bytes()
@@ -227,19 +236,22 @@ def health():
 
 
 # ----------------------------------------------------------------------------- pages
+# Pages are revalidated on every visit so a deploy shows up at once; /static assets carry ?v= versions.
+PAGE_CACHE = {'Cache-Control': 'no-cache'}
+
 @app.get('/')
 def page_home():
-    return FileResponse(STATIC / 'index.html')
+    return FileResponse(STATIC / 'index.html', headers=PAGE_CACHE)
 
 
 @app.get('/report')
 def page_report():
-    return FileResponse(STATIC / 'report.html')
+    return FileResponse(STATIC / 'report.html', headers=PAGE_CACHE)
 
 
 @app.get('/prompts')
 def page_prompts():
-    return FileResponse(STATIC / 'prompts.html')
+    return FileResponse(STATIC / 'prompts.html', headers=PAGE_CACHE)
 
 
 @app.get('/prompts.md')

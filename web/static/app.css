@@ -37,6 +37,9 @@ button,input,select{font-family:inherit;font-size:16px;color:inherit}
 .hero-right{flex:1 1 480px;min-width:0;max-width:520px;position:relative}
 .hero form{display:flex;flex-direction:column;gap:10px;margin-top:4px}
 .row2{display:flex;gap:10px}
+.row2>*{flex:1 1 0;min-width:0}
+.row2>.tcol{flex:0 0 170px}
+.in{min-width:0}
 .sugg{position:absolute;left:0;right:0;top:52px;background:#fff;color:#000;border-radius:var(--r);box-shadow:0 8px 28px rgba(0,0,0,.3);z-index:20;overflow:hidden;display:none}
 .sugg.on{display:block}
 .sugg button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border:none;background:#fff;cursor:pointer;border-bottom:1px solid var(--line)}
@@ -52,7 +55,7 @@ h2.big{margin:0;font-size:40px;font-weight:700;letter-spacing:-1px}
 .card{width:390px;flex:none;background:var(--fill);border-radius:var(--r);padding:22px;display:flex;gap:16px}
 .card h3{margin:0;font-size:19px;font-weight:600}
 .card p{margin:0;font-size:15px;line-height:1.45;color:#4b4b4b}
-.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:40px}
 .cols3 h3{margin:0 0 10px;font-size:19px;font-weight:600}.cols3 p{margin:0;font-size:16px;line-height:1.5;color:#4b4b4b}
 .list4{columns:4 200px;column-gap:24px;font-size:15px}.list4 div{margin-bottom:16px;break-inside:avoid}
 .codebox{background:var(--fill);border-radius:var(--r);padding:28px;overflow-x:auto}
@@ -78,6 +81,7 @@ h2.h2{margin:0;font-size:28px;font-weight:700;letter-spacing:-.6px}
 .seg button{border:none;border-radius:999px;height:36px;padding:0 14px;font-size:14px;font-weight:500;background:transparent;cursor:pointer}
 .seg button.on{background:#fff;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 table.t{width:100%;border-collapse:collapse}
+table.t.rowcards{min-width:760px}
 table.t th,table.t td{padding:12px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
 table.t th{font-size:13px;font-weight:500;color:var(--mut)}
 .split{display:flex;flex-wrap:wrap;gap:48px}.split>div{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px}
@@ -91,7 +95,8 @@ table.t th{font-size:13px;font-weight:500;color:var(--mut)}
 .tl .txt{padding-bottom:18px;display:flex;justify-content:space-between;flex:1;gap:12px;font-size:15px}
 .bar{flex:1;height:6px;background:var(--line)}.bar i{display:block;height:6px;background:#000}
 .kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.kv>*{min-width:0;overflow-wrap:anywhere}.kv>:last-child{text-align:right}
+.hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
 .hl .item{border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px}
 .hl .cat{font-size:12px;font-weight:600;letter-spacing:.3px;color:var(--mut);display:flex;align-items:center;gap:8px}
 .hl .cat i{width:8px;height:8px;border-radius:999px;background:#bdbdbd}
@@ -141,5 +146,35 @@ table.t th{font-size:13px;font-weight:500;color:var(--mut)}
   .facts>div+div{border-left:none}.facts>div{padding-left:0}
   .scrim{align-items:flex-end;padding:0}
   .sheet{border-radius:16px 16px 0 0;flex-direction:column;max-height:92vh}
-  .sheet .l{width:auto}.sheet .r{display:none}
+  .sheet .l{width:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}.sheet .r{display:none}
+  /* touch: inputs at 16px stop iOS zooming in; links and buttons get at least ~40px of tap height */
+  .in,select.in,select{font-size:16px}
+  footer.foot .col{gap:0}
+  footer.foot .col a{padding:10px 0}
+  footer.foot .col b{padding-bottom:6px}
+  .qbtn,a.ul{display:inline-block;padding:10px 0}
+  p a.ul,li a.ul{display:inline;padding:0}
+  .logo{padding:6px 0}
+  .top a{padding-top:10px;padding-bottom:10px}
+  footer.foot a{display:inline-block;padding:10px 0}
+  .side a,.side a.on{padding:11px 16px}
+}
+/* phones: native date/time pickers have a fixed minimum width, so stack them */
+@media (max-width:440px){
+  .row2{flex-direction:column}
+  .row2>.tcol{flex:none}
+  /* compact tables; the first column stays put while the rest scrolls sideways */
+  table.t th,table.t td{padding:10px 6px;font-size:14px}
+  table.t th:first-child,table.t td:first-child{position:sticky;left:0;background:#fff;z-index:1;padding-left:0}
+  /* wide reference tables become one card per row */
+  table.t.rowcards,table.t.rowcards tbody{display:block;min-width:0;width:100%}
+  table.t.rowcards thead{display:none}
+  table.t.rowcards tr{display:block;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+  table.t.rowcards td{display:grid;grid-template-columns:76px 1fr;gap:10px;border:none;padding:4px 0;position:static}
+  table.t.rowcards td:first-child{display:block;font-size:17px;padding-bottom:8px}
+  table.t.rowcards td::before{content:attr(data-l);color:var(--mut);font-size:13px}
+  table.t.rowcards td:first-child::before{content:none}
+}
+@media (max-width:360px){
+  .hero h1{font-size:38px}
 }

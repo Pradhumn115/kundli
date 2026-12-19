@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Free Kundli: your complete Vedic birth chart | kundli</title>
 <meta name="description" content="Free kundli with every chart from D-1 to D-144, Vimshottari and 40 other dashas, Shadbala, Ashtakavarga, yogas and doshas. Download a PDF, or a file ChatGPT, Claude or Gemini can read.">
 <meta name="robots" content="index,follow">
@@ -33,7 +33,7 @@
 "codeRepository":"https://github.com/Pradhumn115/kundli"}
 </script><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/app.css?v=20261219g">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -52,7 +52,7 @@
 <input class="in" id="name" placeholder="Full name" maxlength="80" required>
 <div class="row2">
 <div style="flex:1"><label for="date" class="sr">Date of birth</label><input class="in" id="date" type="date" min="1800-01-01" max="2100-12-31" required></div>
-<div style="flex:0 0 170px"><label for="time" class="sr">Time of birth</label><input class="in" id="time" type="time" step="60" required></div>
+<div class="tcol"><label for="time" class="sr">Time of birth</label><input class="in" id="time" type="time" step="60" required></div>
 </div>
 <div class="field">
 <label for="place" class="sr">Place of birth</label>
@@ -131,7 +131,7 @@
 <div style="font-size:13px;color:#a8a8a8;border-top:1px solid #2a2a2a;padding-top:20px">Birth details are used once to build the report and are not stored. Reports are for study, not prediction.</div>
 </div></footer>
 
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=20261219g"></script>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);

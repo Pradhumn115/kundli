@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ask AI about your kundli — prompt library</title>
 <meta name="description" content="A base prompt, reading lenses and a topic guide that teach ChatGPT, Claude or Gemini how to read a Vedic birth chart.">
 <meta name="robots" content="index,follow">
@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://kundli.pradhumngupta.com/static/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/app.css?v=20261219g">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -61,7 +61,7 @@
 <section id="topics" style="display:flex;flex-direction:column;gap:16px">
 <h2 class="h2">What to read for each topic</h2>
 <div class="mut" style="font-size:15px">The base prompt already tells the AI to follow this. Click a question to copy it together with the base prompt.</div>
-<div style="overflow-x:auto"><table class="t" id="tt" style="min-width:760px"></table></div>
+<div style="overflow-x:auto"><table class="t rowcards" id="tt"></table></div>
 </section>
 
 <section id="questions" style="display:flex;flex-direction:column;gap:16px">
@@ -84,7 +84,7 @@
 
 <footer class="foot"><div class="wrap"><div style="font-size:13px;color:#a8a8a8">The AI explains classical indications. It is not a substitute for medical, legal or financial advice. <a href="https://github.com/Pradhumn115/kundli" style="color:inherit">Source code (AGPL-3.0)</a></div></div></footer>
 
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=20261219g"></script>
 <script>
 (async () => {
   const $ = (id) => document.getElementById(id);
@@ -95,7 +95,7 @@
   $('lenses').innerHTML = p.lenses.map((l) => `<div class="lens"><b>${K.esc(l.name)}</b><span>${K.esc(l.text)}</span><code class="mono" style="font-size:13px">${K.esc(l.line)}</code></div>`).join('');
   const q = (text) => `<button class="qbtn" data-q="${K.esc(text)}">${K.esc(text)}</button>`;
   $('tt').innerHTML = '<thead><tr><th>Topic</th><th>Houses</th><th>Karakas</th><th>Charts</th><th>Timing</th><th>Ready question</th></tr></thead><tbody>' +
-    p.topics.map((t) => `<tr><td style="font-weight:600">${K.esc(t.topic)}</td><td>${K.esc(t.houses)}</td><td>${K.esc(t.karakas)}</td><td>${K.esc(t.charts)}</td><td>${K.esc(t.timing)}</td><td>${q(t.questions[0])}</td></tr>`).join('') + '</tbody>';
+    p.topics.map((t) => `<tr><td style="font-weight:600">${K.esc(t.topic)}</td><td data-l="Houses">${K.esc(t.houses)}</td><td data-l="Karakas">${K.esc(t.karakas)}</td><td data-l="Charts">${K.esc(t.charts)}</td><td data-l="Timing">${K.esc(t.timing)}</td><td data-l="Ask">${q(t.questions[0])}</td></tr>`).join('') + '</tbody>';
   $('qcount').textContent = `${p.count} questions. Click one to copy it with the base prompt.`;
   $('qs').innerHTML = [['General', p.general], ...p.topics.map((t) => [t.topic, t.questions])]
     .map(([h, list]) => `<div style="break-inside:avoid;margin-bottom:24px"><div style="font-weight:600;margin-bottom:8px">${K.esc(h)}</div>${list.map((x) => `<div style="padding:6px 0">${q(x)}</div>`).join('')}</div>`).join('');
