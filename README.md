@@ -108,3 +108,5 @@ kundli/engine.py       birth -> structured dict
 kundli/render.py       dict -> Markdown report
 tests/validate_against_site.py + site_reference_vargas_sahams.json
 ```
+
+**Deploys:** every push to `main` runs `.github/workflows/deploy.yml`, which triggers `kundli-deploy` on the VPS (pull, build, swap the container). Render remains as a fallback.
