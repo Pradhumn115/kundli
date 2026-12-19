@@ -1,6 +1,10 @@
 :root{--ink:#000;--mut:#5e5e5e;--line:#ececec;--fill:#f3f3f3;--accent:#F26A1B;--warn:#B4470A;--good:#0E7C3A;--r:8px}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font-family:'Instrument Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+html{background:#000}
+/* iOS 26 Safari tints the strip behind the status bar from the body background, so the body is
+   black (like the header and footer) and every light block paints its own full-width white. */
+body>:not(.top):not(.hero):not(.foot):not(.scrim):not(.toast):not(script){background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
+body{margin:0;background:#000;color:var(--ink);font-family:'Instrument Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}a:hover{opacity:.75}
 button,input,select{font-family:inherit;font-size:16px;color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
@@ -40,6 +44,14 @@ button,input,select{font-family:inherit;font-size:16px;color:inherit}
 .row2>*{flex:1 1 0;min-width:0}
 .row2>.tcol{flex:0 0 170px}
 .in{min-width:0}
+/* iOS Safari: native date/time fields keep an intrinsic width and show nothing while empty */
+.in[type=date],.in[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:44px}
+.in::-webkit-date-and-time-value{text-align:left;margin:0}
+.dt{position:relative;min-width:0}
+@supports (-webkit-touch-callout:none){
+  .dt::before{content:attr(data-ph);position:absolute;left:16px;top:0;line-height:48px;color:#8a8a8a;pointer-events:none;font-size:16px}
+  .dt.filled::before,.dt:focus-within::before{content:none}
+}
 .sugg{position:absolute;left:0;right:0;top:52px;background:#fff;color:#000;border-radius:var(--r);box-shadow:0 8px 28px rgba(0,0,0,.3);z-index:20;overflow:hidden;display:none}
 .sugg.on{display:block}
 .sugg button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border:none;background:#fff;cursor:pointer;border-bottom:1px solid var(--line)}
@@ -133,6 +145,9 @@ table.t th{font-size:13px;font-weight:500;color:var(--mut)}
 
 /* phones */
 @media (max-width:760px){
+  /* pinned black header: iOS Safari's status-bar strip always sits over black */
+  .top{position:sticky;top:0;z-index:40}
+  html{scroll-padding-top:72px}
   .top nav{display:none}
   .top .wrap{gap:12px}
   .hero .wrap{padding-top:40px;padding-bottom:72px;gap:56px}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your kundli — report</title>
 <meta name="description" content="Your complete Vedic birth chart: divisional charts, dashas, strengths, yogas and chart highlights.">
 <meta name="robots" content="noindex,follow">
@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://kundli.pradhumngupta.com/static/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/app.css?v=20261219g">
+<link rel="stylesheet" href="/static/app.css?v=20261219j">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -126,7 +126,7 @@
 </div>
 </div>
 
-<script src="/static/app.js?v=20261219g"></script>
+<script src="/static/app.js?v=20261219j"></script>
 <script>
 (async () => {
   const $ = (id) => document.getElementById(id);
@@ -207,6 +207,8 @@
   const links = [...document.querySelectorAll('#side a')];
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-30% 0px -60% 0px' });
   links.forEach((l) => { const t = document.querySelector(l.getAttribute('href')); if (t) io.observe(t); });
+  // a link like /report#dasha jumps before the data has drawn the page; jump again now
+  if (/^#[\w-]+$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView();
 
   // download sheet
   let fmt = 'ai'; const cache = {};
