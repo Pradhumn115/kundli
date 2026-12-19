@@ -89,7 +89,11 @@ def md_file_to_pdf(md_path: Path, pdf_path: Path | None = None) -> Path:
         cmd = [chrome, '--headless=new', '--disable-gpu', '--no-pdf-header-footer',
                f'--user-data-dir={tmp}/profile', f'--print-to-pdf={pdf_path.resolve()}',
                html_file.resolve().as_uri()]
-        if hasattr(os, 'geteuid') and os.geteuid() == 0:  # inside a container Chrome refuses root without this
+        # Chrome refuses to run as root with its sandbox on. Some hosts (Ubuntu with AppArmor
+        # restricting user namespaces) cannot give a non-root container that sandbox either;
+        # there KUNDLI_CHROME_NO_SANDBOX=1 opts out. The page is our own escaped Markdown under a
+        # CSP that blocks scripts' network access, and the container should drop its capabilities.
+        if (hasattr(os, 'geteuid') and os.geteuid() == 0) or os.environ.get('KUNDLI_CHROME_NO_SANDBOX') == '1':
             cmd.insert(1, '--no-sandbox')
         if os.environ.get('KUNDLI_IN_CONTAINER'):
             cmd.insert(1, '--disable-dev-shm-usage')
