@@ -1,6 +1,6 @@
 # Kundli generator (offline, Jagannatha-Hora compatible)
 
-**Live website: https://kundli.pradhumngupta.com** (free hosting: the first visit after a quiet spell takes about a minute to wake up)
+**Live website: https://kundli.pradhumngupta.com**
 
 Generates a detailed Vedic birth-chart report (Markdown, optional JSON) for one person or a whole CSV
 of people. It runs locally in about 0.4 s per chart with no API calls, and also as the website above.
@@ -62,6 +62,12 @@ API: `GET /api/places?q=`, `POST /api/chart`, `POST /api/download?format=pdf|md|
 SEO: each page has a description, canonical URL, Open Graph and Twitter card tags (image: `web/static/og.png`), and the home page has schema.org JSON-LD. `/robots.txt` and `/sitemap.xml` are generated; set `SITE_URL` if the site moves to another domain. The report page is `noindex`.
 
 Hosting: `docker build -t kundli . && docker run -p 8000:8000 kundli` (the image includes Chromium for PDFs).
+Settings: `WEB_WORKERS` (processes, default 1), `PDF_CONCURRENCY` (Chrome renders per process, default 2),
+`SITE_URL`, and `KUNDLI_CHROME_NO_SANDBOX=1` for hosts that block Chrome's sandbox.
+
+The live site runs on a VPS behind Cloudflare. Every push to `main` runs `.github/workflows/deploy.yml`,
+which calls `kundli-deploy` on the server: pull, build, start the new container next to the old one,
+and switch only after it answers a real chart request.
 Because PyJHora is AGPL-3.0, a public site must offer its full source code to users.
 
 ## What's in a report
@@ -108,5 +114,3 @@ kundli/engine.py       birth -> structured dict
 kundli/render.py       dict -> Markdown report
 tests/validate_against_site.py + site_reference_vargas_sahams.json
 ```
-
-**Deploys:** every push to `main` runs `.github/workflows/deploy.yml`, which triggers `kundli-deploy` on the VPS (pull, build, swap the container). Render remains as a fallback.

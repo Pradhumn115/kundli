@@ -1,9 +1,0 @@
-# Render blueprint: New > Blueprint > pick this repo > Apply
-services:
-  - type: web
-    name: kundli
-    runtime: docker
-    plan: free
-    region: singapore
-    healthCheckPath: /api/health
-    autoDeploy: true

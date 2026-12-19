@@ -17,7 +17,6 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import RedirectResponse
 from fastapi.responses import FileResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
@@ -36,14 +35,7 @@ app = FastAPI(title='kundli', docs_url=None, redoc_url=None)
 
 
 @app.middleware('http')
-async def _redirect_old_host(request: Request, call_next):
-    # One public address for search engines: send the Render default host to the custom domain.
-    # The health check stays reachable on any host.
-    host = request.headers.get('host', '').split(':')[0]
-    if host.endswith('.onrender.com') and request.url.path != '/api/health':
-        target = os.environ.get('SITE_URL', 'https://kundli.pradhumngupta.com').rstrip('/')
-        query = f'?{request.url.query}' if request.url.query else ''
-        return RedirectResponse(f'{target}{request.url.path}{query}', status_code=308)
+async def _cache_static(request: Request, call_next):
     response = await call_next(request)
     if request.url.path.startswith('/static/'):
         response.headers['Cache-Control'] = 'public, max-age=604800'
